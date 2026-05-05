@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Data Sync - Innos Admin{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>Data Sync</h1>
+    <form hx-post="{% url 'datasync:trigger' %}" hx-target="#sync-status" hx-swap="innerHTML">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Trigger Full Sync</button>
+    </form>
+    <span id="sync-status"></span>
+</div>
+<div class="card">
+    <h3 class="mb-2">Sync History</h3>
+    <table>
+        <thead><tr><th>Type</th><th>Status</th><th>Records</th><th>Started</th><th>Error</th></tr></thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.sync_type }}</td>
+                <td>
+                    {% if log.status == "success" %}<span class="badge badge-success">Success</span>
+                    {% elif log.status == "failed" %}<span class="badge badge-danger">Failed</span>
+                    {% else %}<span class="badge badge-warning">Running</span>{% endif %}
+                </td>
+                <td>{{ log.records_synced }}</td>
+                <td class="text-sm text-muted">{{ log.started_at|date:"M d, Y H:i" }}</td>
+                <td class="text-sm">{{ log.error_message|truncatechars:50 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-muted">No sync logs yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

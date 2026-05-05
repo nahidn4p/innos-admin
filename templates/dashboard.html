@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Innos Admin{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>Dashboard</h1>
+    <span class="text-muted">Welcome, {{ user.username }}</span>
+</div>
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Emails</h3>
+        <div class="value">{{ email_count|default:"-" }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Processed Jobs</h3>
+        <div class="value">{{ job_count|default:"-" }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Mail Campaigns</h3>
+        <div class="value">{{ campaign_count|default:"-" }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Resumes Processed</h3>
+        <div class="value">{{ resume_count|default:"-" }}</div>
+    </div>
+</div>
+<!-- <div class="card">
+    <h2 class="mb-2">Quick Actions</h2>
+    <div class="flex flex-wrap">
+        <form hx-post="{% url 'emails:fetch' %}" hx-target="#fetch-result" hx-swap="innerHTML">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Fetch Emails</button>
+        </form>
+        <a href="{% url 'resumes:upload' %}" class="btn btn-primary">Upload Resume</a>
+        <a href="{% url 'mailer:create' %}" class="btn btn-primary">New Campaign</a>
+        <form hx-post="{% url 'datasync:trigger' %}" hx-target="#sync-result" hx-swap="innerHTML">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary">Trigger Data Sync</button>
+        </form>
+    </div>
+    <div id="fetch-result" class="mt-2"></div>
+    <div id="sync-result" class="mt-2"></div>
+</div> -->
+{% endblock %}

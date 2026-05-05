@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Emails - Innos Admin{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>Emails</h1>
+    <form method="get" class="flex">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search..." class="form-control" style="margin-bottom:0;width:300px;">
+        <button type="submit" class="btn btn-secondary">Search</button>
+    </form>
+</div>
+<div class="card">
+    <div class="flex mb-2">
+        <form hx-post="{% url 'emails:fetch' %}" hx-target="#fetch-status" hx-swap="innerHTML">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Fetch New Emails</button>
+        </form>
+        <span id="fetch-status"></span>
+    </div>
+</div>
+<div class="card">
+    <table>
+        <thead>
+            <tr><th>Job ID</th><th>Subject</th><th>From</th><th>Date</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for email in emails %}
+            <tr>
+                <td><span class="badge badge-info">{{ email.job_id|default:"-" }}</span></td>
+                <td>{{ email.subject|truncatechars:60 }}</td>
+                <td>{{ email.sender_email }}</td>
+                <td class="text-sm text-muted">{{ email.date|truncatechars:20 }}</td>
+                <td><a href="{% url 'emails:detail' email.pk %}" class="btn btn-sm btn-secondary">View</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-muted">No emails found. Click "Fetch New Emails" to get started.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

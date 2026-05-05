@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Resumes - Innos Admin{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>Resume Processing</h1>
+    <a href="{% url 'resumes:upload' %}" class="btn btn-primary">Upload Resumes</a>
+</div>
+<div class="card">
+    <table>
+        <thead><tr><th>File</th><th>Created</th><th>Storage</th><th>Auto-Delete</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+            {% for resume in resumes %}
+            <tr>
+                <td>{{ resume.original_file.name|cut:"resumes/uploads/" }}</td>
+                <td class="text-sm text-muted">{{ resume.created_at|date:"M d, Y H:i" }}</td>
+                <td>
+                    {% if resume.s3_upload_failed %}
+                        <span class="badge badge-danger">Local (S3 failed)</span>
+                    {% elif resume.s3_key %}
+                        <span class="badge badge-success">S3</span>
+                    {% else %}
+                        <span class="badge badge-info">Local</span>
+                    {% endif %}
+                </td>
+                <td class="text-sm">
+                    {% if resume.auto_delete_at %}
+                        {{ resume.auto_delete_at|date:"M d, H:i" }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if resume.extracted_data.error %}
+                        <span class="badge badge-danger">Failed: {{ resume.extracted_data.error|truncatechars:40 }}</span>
+                    {% elif resume.generated_resume or resume.s3_url %}
+                        <span class="badge badge-success">Complete</span>
+                    {% else %}
+                        <span class="badge badge-warning">Processing...</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="flex">
+                        {% if resume.generated_resume %}
+                        <a href="{% url 'resumes:download' resume.pk %}" class="btn btn-sm btn-primary">Download</a>
+                        {% elif resume.s3_url %}
+                        <a href="{{ resume.s3_url }}" target="_blank" class="btn btn-sm btn-primary">Download (S3)</a>
+                        {% endif %}
+                        <form method="post" action="{% url 'resumes:delete' resume.pk %}" onsubmit="return confirm('Delete this resume?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-muted">No resumes processed yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

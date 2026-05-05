@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Upload Resumes{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>Upload Resumes</h1>
+    <a href="{% url 'resumes:list' %}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <p class="text-muted mb-2">Upload one or multiple resumes (PDF, DOCX, TXT). Each will be processed into the ATS template.</p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="resume_files" class="form-control" multiple accept=".pdf,.docx,.txt">
+        <button type="submit" class="btn btn-primary mt-2">Upload & Process</button>
+    </form>
+</div>
+{% endblock %}

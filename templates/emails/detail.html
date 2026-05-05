@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ email.subject }} - Emails{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>Email Detail</h1>
+    <a href="{% url 'emails:list' %}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <p><strong>Job ID:</strong> <span class="badge badge-info">{{ email.job_id|default:"-" }}</span></p>
+    <p><strong>Subject:</strong> {{ email.subject }}</p>
+    <p><strong>From:</strong> {{ email.sender }} ({{ email.sender_email }})</p>
+    <p><strong>Name:</strong> {{ email.first_name }} {{ email.last_name }}</p>
+    <p><strong>Date:</strong> {{ email.date }}</p>
+    <hr style="margin: 20px 0;">
+    <pre>{{ email.body|truncatechars:3000 }}</pre>
+</div>
+{% endblock %}

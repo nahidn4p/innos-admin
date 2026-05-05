@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Job {{ job.job_id }} - Jobs{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>Job {{ job.job_id }}</h1>
+    <div class="flex">
+        <a href="{% url 'jobs:list' %}" class="btn btn-secondary">Back</a>
+        <form hx-post="{% url 'jobs:extract' job.job_id %}" hx-vals='{"force": "true"}' hx-target="#extract-status" hx-swap="innerHTML">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Re-extract</button>
+        </form>
+        <span id="extract-status"></span>
+    </div>
+</div>
+<div class="card">
+    <h3>Job Details</h3>
+    {% with jd=job.job_details %}
+    <p><strong>Title:</strong> {{ jd.title|default:"-" }}</p>
+    <p><strong>Company:</strong> {{ jd.company|default:"-" }}</p>
+    <p><strong>Location:</strong> {{ jd.location|default:"-" }}</p>
+    <p><strong>Experience:</strong> {{ jd.experience|default:"-" }}</p>
+    <p><strong>Salary:</strong> {{ jd.salary|default:"-" }}</p>
+    <p><strong>Category:</strong> <span class="badge badge-warning">{{ jd.category|default:"-" }}</span></p>
+    <p><strong>Description:</strong></p>
+    <pre>{{ jd.description|default:"-"|truncatechars:1000 }}</pre>
+    {% endwith %}
+</div>
+<div class="card">
+    <h3>Top Requirements</h3>
+    <ul>
+        {% for req in job.top_requirements %}<li>{{ req }}</li>{% empty %}<li class="text-muted">None extracted yet.</li>{% endfor %}
+    </ul>
+</div>
+<div class="card">
+    <h3>Recruiter Questions</h3>
+    <ul>
+        {% for q in job.recruiter_questions %}<li>{{ q }}</li>{% empty %}<li class="text-muted">None extracted yet.</li>{% endfor %}
+    </ul>
+</div>
+{% endblock %}

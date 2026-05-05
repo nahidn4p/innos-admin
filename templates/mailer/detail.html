@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ campaign.subject }} - Mailer{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>{{ campaign.subject }}</h1>
+    <div class="flex">
+        <a href="{% url 'mailer:list' %}" class="btn btn-secondary">Back</a>
+        <form method="post" action="{% url 'mailer:send' campaign.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Send Campaign</button>
+        </form>
+    </div>
+</div>
+<div class="card">
+    <p><strong>Mode:</strong> <span class="badge badge-info">{{ campaign.mode }}</span></p>
+    <p><strong>Recipients:</strong> {{ campaign.get_recipients|length }}</p>
+    <p><strong>Send Delay:</strong> {{ campaign.send_delay }}s</p>
+    <hr>
+    <h3>HTML Template</h3>
+    <pre>{{ campaign.html_template|truncatechars:1000 }}</pre>
+</div>
+{% endblock %}

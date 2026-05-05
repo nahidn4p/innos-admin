@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}New Campaign - Mailer{% endblock %}
+{% block content %}
+<div class="header">
+    <h1>New Campaign</h1>
+    <a href="{% url 'mailer:list' %}" class="btn btn-secondary">Back</a>
+</div>
+<div class="card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label>Subject</label>
+        <input type="text" name="subject" class="form-control" required>
+        <label>Mode</label>
+        <select name="mode" class="form-control" id="mode-select">
+            <option value="simple">Simple (comma-separated emails)</option>
+            <option value="csv">CSV file</option>
+        </select>
+        <label>HTML Template (use {{name}} for personalization)</label>
+        <textarea name="html_template" class="form-control" rows="12" required></textarea>
+        <div id="simple-fields">
+            <label>Comma-separated emails</label>
+            <textarea name="recipients_text" class="form-control" rows="4"></textarea>
+        </div>
+        <div id="csv-fields" style="display:none;">
+            <label>CSV File</label>
+            <input type="file" name="csv_file" class="form-control" accept=".csv">
+            <label>Name column</label>
+            <input type="text" name="csv_name_column" class="form-control" value="name">
+            <label>Email column</label>
+            <input type="text" name="csv_email_column" class="form-control" value="email">
+        </div>
+        <label>Default name (if missing)</label>
+        <input type="text" name="default_name" class="form-control" value="there">
+        <label>Send delay (seconds)</label>
+        <input type="number" name="send_delay" class="form-control" value="0.5" step="0.1">
+        <button type="submit" class="btn btn-primary">Create Campaign</button>
+    </form>
+</div>
+<script>
+document.getElementById('mode-select').addEventListener('change', function() {
+    document.getElementById('simple-fields').style.display = this.value === 'simple' ? 'block' : 'none';
+    document.getElementById('csv-fields').style.display = this.value === 'csv' ? 'block' : 'none';
+});
+</script>
+{% endblock %}
